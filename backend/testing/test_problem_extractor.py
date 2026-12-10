@@ -1,5 +1,5 @@
 
-from app.modules.competitive.problem_extractor import (
+from backend.app.modules.competitive.compi_analyzer import (
     extract_problem_metadata
 )
 

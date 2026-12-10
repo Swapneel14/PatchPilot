@@ -2,10 +2,12 @@ from pydantic import BaseModel, Field
 from typing import Literal
 
 class CompetitiveRequest(BaseModel):
+
     code: str = Field(min_length=1)
+
     language: str = Field(min_length=1)
 
-    problem_statement: str = Field(min_length=1)
+    problem_url: str = Field(min_length=1)
 
     analysis_depth: Literal[
         "quick",
@@ -34,3 +36,40 @@ class ProblemMetadata(BaseModel):
     important_requirements: list[str] = Field(
         default_factory=list
     )
+
+
+class CompetitiveResponse(BaseModel):
+
+    overall_verdict: str
+
+    is_correct: bool | None = None
+
+    time_complexity: str
+
+    time_complexity_explanation: str
+
+    space_complexity: str
+
+    space_complexity_explanation: str
+
+    edge_cases: list[str] = Field(
+        default_factory=list
+    )
+
+    correctness_issues: list[str] = Field(
+        default_factory=list
+    )
+
+    tle_risk: str
+
+    mle_risk: str
+
+    optimization_suggestions: list[str] = Field(
+        default_factory=list
+    )
+
+    final_recommendations: list[str] = Field(
+        default_factory=list
+    )
+
+    optimized_code: str | None = None
