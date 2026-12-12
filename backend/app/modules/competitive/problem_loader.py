@@ -1,33 +1,52 @@
 from bs4 import BeautifulSoup
 import requests
 
+from app.core.exceptions import ProblemLoaderException
+from app.utils.codeforces_utils import(
+    validate_codeforces_url,
+    fetch_codeforces_page,
+    extract_problem_text
+)
+
 
 def load_codeforces_problem(url: str):
 
-    headers = {
-        "User-Agent": (
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-            "AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36"
-        )
-    }
+    # 1. Validate URL
+    validate_codeforces_url(url)
 
-    response = requests.get(url, headers=headers, timeout=15)
-    response.raise_for_status()
+    # 2. Fetch webpage
+    html = fetch_codeforces_page(url)
 
-    soup = BeautifulSoup(response.text, "html.parser")
+    # 3. Parse HTML
+    soup = BeautifulSoup(html, "html.parser")
 
     problem = soup.select_one(".problem-statement")
 
     if not problem:
-        raise ValueError("Problem statement not found")
+        raise ProblemLoaderException(
+            "Problem statement not found. The URL may be invalid."
+        )
 
+    # 4. Extract metadata
     metadata = {
-        "title": problem.select_one(".header .title").get_text(strip=True),
-        "time_limit": problem.select_one(".time-limit").get_text(" ", strip=True),
-        "memory_limit": problem.select_one(".memory-limit").get_text(" ", strip=True),
-        "input_constraints": problem.select_one(".input-specification").get_text(" ", strip=True),
-        "input_format": problem.select_one(".input-specification").get_text(" ", strip=True),
-        "output_format": problem.select_one(".output-specification").get_text(" ", strip=True),
+        "title": extract_problem_text(
+            problem, ".header .title"
+        ),
+        "time_limit": extract_problem_text(
+            problem, ".time-limit"
+        ),
+        "memory_limit": extract_problem_text(
+            problem, ".memory-limit"
+        ),
+        "input_constraints": extract_problem_text(
+            problem, ".input-specification"
+        ),
+        "input_format": extract_problem_text(
+            problem, ".input-specification"
+        ),
+        "output_format": extract_problem_text(
+            problem, ".output-specification"
+        ),
     }
 
     statement = problem.get_text("\n", strip=True)
