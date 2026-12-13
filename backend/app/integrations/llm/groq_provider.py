@@ -7,7 +7,7 @@ from langchain_core.language_models.chat_models import BaseChatModel
 from app.integrations.llm.base import LLMProvider
 
 
-class  GroqProvider(LLMProvider):
+class GroqProvider(LLMProvider):
 
     def __init__(self):
         self.api_key = os.getenv("GROQ_API_KEY")
@@ -27,5 +27,7 @@ class  GroqProvider(LLMProvider):
         return ChatGroq(
             model=self.model_name,
             api_key=self.api_key,
-            temperature=0
+            temperature=0,
+            reasoning_effort="low",
+            max_tokens=8192
         )
