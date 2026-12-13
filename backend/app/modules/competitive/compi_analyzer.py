@@ -1,6 +1,3 @@
-from langchain_groq import ChatGroq
-
-from app.core.config import settings
 
 from app.schemas.competitive import (
     CompetitiveRequest,
@@ -16,13 +13,16 @@ from app.modules.competitive.prompts import (
     parser
 )
 
-#LLM
-llm = ChatGroq(
-    model="openai/gpt-oss-120b",
-    temperature=0,
-    api_key=settings.GROQ_API_KEY
-)
+from app.integrations.llm.factory import get_llm_provider
 
+
+# Initialize LLM through Provider Abstraction
+llm_provider = get_llm_provider()
+
+llm = llm_provider.get_model()
+
+
+# Analysis Chain
 analysis_chain = (
     competitive_analysis_prompt
     | llm
@@ -30,7 +30,10 @@ analysis_chain = (
 )
 
 
-def analyze_competitive_code(request:CompetitiveRequest)->CompetitiveResponse:
+def analyze_competitive_code(
+    request: CompetitiveRequest
+) -> CompetitiveResponse:
+
     problem_data = load_codeforces_problem(
         request.problem_url
     )
@@ -71,7 +74,7 @@ def analyze_competitive_code(request:CompetitiveRequest)->CompetitiveResponse:
 
         "language": request.language,
 
-        # User's analysis preferences
+        # Analysis preferences
         "analysis_depth": request.analysis_depth,
 
         "custom_instructions": (

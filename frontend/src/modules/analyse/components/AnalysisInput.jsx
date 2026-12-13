@@ -7,9 +7,6 @@ import {
     FileCode2
 } from "lucide-react";
 
-
-
-
 import AnalysisCriteria from "./AnalysisCriteria";
 import AnalysisDepthSelector from "./AnalysisDepthSelector";
 import CodeEditor from "../../../components/editor/CodeEditor";
@@ -26,6 +23,17 @@ const DEFAULT_CRITERIA = [
     "documentation"
 ];
 
+const LANGUAGE_EXTENSIONS = {
+    Java: "java",
+    Python: "py",
+    "C++": "cpp",
+    C: "c",
+    JavaScript: "js",
+    TypeScript: "ts",
+    Go: "go",
+    Rust: "rs"
+};
+
 function AnalyseInput({ onAnalyze, loading, onReset }) {
 
     const [code, setCode] = useState("");
@@ -37,6 +45,16 @@ function AnalyseInput({ onAnalyze, loading, onReset }) {
 
     const [customInstructions, setCustomInstructions] = useState("");
 
+    // Handle language selection
+    const handleLanguageChange = (newLanguage) => {
+        setLanguage(newLanguage);
+
+        const extension = LANGUAGE_EXTENSIONS[newLanguage] || "txt";
+
+        setFilename(`Main.${extension}`);
+    };
+
+    // Submit analysis
     const handleSubmit = (e) => {
         e.preventDefault();
 
@@ -52,6 +70,7 @@ function AnalyseInput({ onAnalyze, loading, onReset }) {
         });
     };
 
+    // Reset all inputs
     const handleReset = () => {
         setCode("");
         setFilename("Main.java");
@@ -61,23 +80,6 @@ function AnalyseInput({ onAnalyze, loading, onReset }) {
         setCustomInstructions("");
 
         onReset();
-    };
-
-    const handleLanguageChange = (newLanguage) => {
-        setLanguage(newLanguage);
-
-        const extensions = {
-            Java: "java",
-            Python: "py",
-            "C++": "cpp",
-            C: "c",
-            JavaScript: "js",
-            TypeScript: "ts",
-            Go: "go",
-            Rust: "rs"
-        };
-
-        setFilename(`Main.${extensions[newLanguage] || "txt"}`);
     };
 
     return (
@@ -105,6 +107,8 @@ function AnalyseInput({ onAnalyze, loading, onReset }) {
 
                     </div>
 
+                    {/* FILENAME AND LANGUAGE */}
+
                     <div className="flex items-center justify-between gap-3">
 
                         <input
@@ -115,11 +119,13 @@ function AnalyseInput({ onAnalyze, loading, onReset }) {
                         />
 
                         <LanguageSelector
-                            value={language}
-                            onChange={handleLanguageChange}
+                            language={language}
+                            setLanguage={handleLanguageChange}
                         />
 
                     </div>
+
+                    {/* EDITOR */}
 
                     <CodeEditor
                         code={code}
@@ -129,7 +135,6 @@ function AnalyseInput({ onAnalyze, loading, onReset }) {
                     />
 
                 </div>
-
 
                 {/* CONFIGURATION */}
 
@@ -152,6 +157,7 @@ function AnalyseInput({ onAnalyze, loading, onReset }) {
 
                     </div>
 
+                    {/* ANALYSIS DEPTH */}
 
                     <div className="rounded-2xl border border-white/[0.07] bg-[#0D1320] p-4">
 
@@ -166,6 +172,7 @@ function AnalyseInput({ onAnalyze, loading, onReset }) {
 
                     </div>
 
+                    {/* CUSTOM INSTRUCTIONS */}
 
                     <div className="rounded-2xl border border-white/[0.07] bg-[#0D1320] p-4">
 
@@ -183,6 +190,7 @@ function AnalyseInput({ onAnalyze, loading, onReset }) {
 
                     </div>
 
+                    {/* ACTION BUTTONS */}
 
                     <div className="flex gap-2">
 
