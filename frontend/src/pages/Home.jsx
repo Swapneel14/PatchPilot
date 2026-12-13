@@ -15,7 +15,10 @@ import {
     GitBranch,
     ChevronRight,
     Command,
-    Search
+    Search,
+    Layers,
+    Cpu,
+    Lock
 } from "lucide-react";
 
 const fadeUp = {
@@ -81,7 +84,8 @@ const modes = [
         description: "Improve your coding practices with detailed reviews of readability, naming conventions, maintainability and code structure.",
         tags: ["Code Quality", "Naming", "Readability"],
         path: "/analyse",
-        color: "blue"
+        color: "blue",
+        available: true
     },
     {
         icon: Terminal,
@@ -91,7 +95,30 @@ const modes = [
         description: "Evaluate programming solutions through correctness checks, complexity analysis, edge-case reviews and optimization suggestions.",
         tags: ["Time Complexity", "Space Complexity", "Edge Cases"],
         path: "/competitive",
-        color: "purple"
+        color: "purple",
+        available: true
+    },
+    {
+        icon: Layers,
+        number: "03",
+        title: "Developer Mode",
+        subtitle: "Architecture & Engineering Practices",
+        description: "Explore code architecture, design patterns, debugging strategies, scalability and software engineering best practices.",
+        tags: ["System Design", "Architecture", "Scalability"],
+        path: null,
+        color: "emerald",
+        available: false
+    },
+    {
+        icon: Cpu,
+        number: "04",
+        title: "Any Mode",
+        subtitle: "General Purpose Code Intelligence",
+        description: "A flexible AI-powered workspace designed to handle diverse coding tasks, explore implementations and understand unfamiliar code.",
+        tags: ["Code Understanding", "Problem Solving", "AI Assistance"],
+        path: null,
+        color: "amber",
+        available: false
     }
 ];
 
@@ -106,7 +133,6 @@ const technologies = [
 
 function Home() {
 
-    // Smooth scroll for internal navigation
     const scrollToSection = (event, sectionId) => {
         event.preventDefault();
 
@@ -384,7 +410,7 @@ function Home() {
                     </div>
 
                     <span className="hidden rounded-full bg-white/[0.04] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500 sm:block">
-                        02 Modes Available
+                        02 Modes Available · 02 Coming Soon
                     </span>
                 </motion.div>
 
@@ -392,6 +418,49 @@ function Home() {
                     {modes.map((mode, index) => {
                         const Icon = mode.icon;
                         const isBlue = mode.color === "blue";
+                        const isPurple = mode.color === "purple";
+                        const isEmerald = mode.color === "emerald";
+
+                        const accent = isBlue
+                            ? "blue"
+                            : isPurple
+                                ? "purple"
+                                : isEmerald
+                                    ? "emerald"
+                                    : "amber";
+
+                        const accentClasses = {
+                            blue: {
+                                ring: "ring-blue-400/15 hover:ring-blue-400/40",
+                                icon: "bg-blue-500/10 text-blue-400",
+                                subtitle: "text-blue-400",
+                                glow: "bg-blue-500/15",
+                                button: "bg-blue-500/10 text-blue-400 hover:bg-blue-500 hover:text-white"
+                            },
+                            purple: {
+                                ring: "ring-purple-400/15 hover:ring-purple-400/40",
+                                icon: "bg-purple-500/10 text-purple-400",
+                                subtitle: "text-purple-400",
+                                glow: "bg-purple-500/15",
+                                button: "bg-purple-500/10 text-purple-400 hover:bg-purple-500 hover:text-white"
+                            },
+                            emerald: {
+                                ring: "ring-emerald-400/15",
+                                icon: "bg-emerald-500/10 text-emerald-400",
+                                subtitle: "text-emerald-400",
+                                glow: "bg-emerald-500/15",
+                                button: "bg-emerald-500/10 text-emerald-400"
+                            },
+                            amber: {
+                                ring: "ring-amber-400/15",
+                                icon: "bg-amber-500/10 text-amber-400",
+                                subtitle: "text-amber-400",
+                                glow: "bg-amber-500/15",
+                                button: "bg-amber-500/10 text-amber-400"
+                            }
+                        };
+
+                        const styles = accentClasses[accent];
 
                         return (
                             <motion.div
@@ -400,28 +469,23 @@ function Home() {
                                 whileInView={{ opacity: 1, y: 0 }}
                                 viewport={{ once: true, amount: 0.2 }}
                                 transition={{ duration: 0.5, delay: index * 0.12 }}
-                                className={`group relative overflow-hidden rounded-2xl bg-[#0C1220] p-5 ring-1 transition-all duration-300 hover:-translate-y-1.5 sm:p-6 ${
-                                    isBlue
-                                        ? "ring-blue-400/15 hover:ring-blue-400/40"
-                                        : "ring-purple-400/15 hover:ring-purple-400/40"
+                                className={`group relative overflow-hidden rounded-2xl bg-[#0C1220] p-5 ring-1 transition-all duration-300 sm:p-6 ${
+                                    styles.ring
+                                } ${
+                                    mode.available
+                                        ? "hover:-translate-y-1.5"
+                                        : "cursor-not-allowed"
                                 }`}
                             >
                                 <div
-                                    className={`pointer-events-none absolute -right-16 -top-20 h-48 w-48 rounded-full blur-[85px] ${
-                                        isBlue ? "bg-blue-500/15" : "bg-purple-500/15"
-                                    }`}
+                                    className={`pointer-events-none absolute -right-16 -top-20 h-48 w-48 rounded-full blur-[85px] ${styles.glow}`}
                                 />
 
-                                <div className="relative">
+                                {/* CARD CONTENT */}
+                                <div className={`relative ${!mode.available ? "blur-[2px] opacity-50" : ""}`}>
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-3">
-                                            <div
-                                                className={`flex h-11 w-11 items-center justify-center rounded-xl ${
-                                                    isBlue
-                                                        ? "bg-blue-500/10 text-blue-400"
-                                                        : "bg-purple-500/10 text-purple-400"
-                                                }`}
-                                            >
+                                            <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${styles.icon}`}>
                                                 <Icon size={21} />
                                             </div>
 
@@ -430,9 +494,7 @@ function Home() {
                                                     {mode.title}
                                                 </h3>
 
-                                                <p className={`mt-0.5 text-[11px] font-medium ${
-                                                    isBlue ? "text-blue-400" : "text-purple-400"
-                                                }`}>
+                                                <p className={`mt-0.5 text-[11px] font-medium ${styles.subtitle}`}>
                                                     {mode.subtitle}
                                                 </p>
                                             </div>
@@ -463,19 +525,41 @@ function Home() {
                                             AI-POWERED EVALUATION
                                         </span>
 
-                                        <a
-                                            href={mode.path}
-                                            className={`group/link flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
-                                                isBlue
-                                                    ? "bg-blue-500/10 text-blue-400 hover:bg-blue-500 hover:text-white"
-                                                    : "bg-purple-500/10 text-purple-400 hover:bg-purple-500 hover:text-white"
-                                            }`}
-                                        >
-                                            Launch Mode
-                                            <ArrowRight size={14} className="transition-transform group-hover/link:translate-x-1" />
-                                        </a>
+                                        {mode.available ? (
+                                            <a
+                                                href={mode.path}
+                                                className={`group/link flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-bold transition ${styles.button}`}
+                                            >
+                                                Launch Mode
+                                                <ArrowRight size={14} className="transition-transform group-hover/link:translate-x-1" />
+                                            </a>
+                                        ) : (
+                                            <span className={`flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-bold ${styles.button}`}>
+                                                <Lock size={12} />
+                                                Locked
+                                            </span>
+                                        )}
                                     </div>
                                 </div>
+
+                                {/* COMING SOON OVERLAY */}
+                                {!mode.available && (
+                                    <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#070B14]/25 backdrop-blur-[1px]">
+                                        <div className="rounded-2xl border border-white/10 bg-[#111827]/90 px-7 py-5 text-center shadow-2xl shadow-black/40">
+                                            <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.06]">
+                                                <Lock size={18} className="text-slate-300" />
+                                            </div>
+
+                                            <p className="mt-3 text-sm font-extrabold tracking-[0.18em] text-white">
+                                                COMING SOON
+                                            </p>
+
+                                            <p className="mt-1 text-[10px] text-slate-400">
+                                                Currently under development
+                                            </p>
+                                        </div>
+                                    </div>
+                                )}
                             </motion.div>
                         );
                     })}

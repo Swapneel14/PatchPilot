@@ -61,6 +61,7 @@ analyse_prompt = ChatPromptTemplate.from_messages([
         - Do not wrap JSON inside code fences.
         - Include every required field.
         - Do not add text before or after the JSON.
+        -Return the full optimized code ,not a section,full code
 
         Follow these formatting instructions exactly:
 
