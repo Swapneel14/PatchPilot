@@ -1,4 +1,6 @@
 
+import logging
+
 from app.schemas.competitive import (
     CompetitiveRequest,
     CompetitiveResponse
@@ -16,18 +18,11 @@ from app.modules.competitive.prompts import (
 from app.integrations.llm.factory import get_llm_provider
 
 
-# Initialize LLM through Provider Abstraction
+logger = logging.getLogger(__name__)
+
+# Initialize LLM
 llm_provider = get_llm_provider()
-
 llm = llm_provider.get_model()
-
-
-# Analysis Chain
-analysis_chain = (
-    competitive_analysis_prompt
-    | llm
-    | parser
-)
 
 
 def analyze_competitive_code(
@@ -41,7 +36,7 @@ def analyze_competitive_code(
     metadata = problem_data["metadata"]
     statement = problem_data["statement"]
 
-    result = analysis_chain.invoke({
+    prompt_value = competitive_analysis_prompt.invoke({
 
         "problem_title": metadata.get(
             "title", "Not available"
@@ -69,17 +64,38 @@ def analyze_competitive_code(
             "output_format", "Not available"
         ),
 
-        # User's submitted code
         "code": request.code,
 
         "language": request.language,
 
-        # Analysis preferences
         "analysis_depth": request.analysis_depth,
 
         "custom_instructions": (
             request.custom_instructions or "None"
         )
     })
+
+    # Step 1: Get raw model response WITHOUT parser
+    response = llm.invoke(prompt_value)
+
+    # Step 2: Inspect response
+    content = response.content
+
+    logger.info("COMPETITIVE RAW RESPONSE DIAGNOSTICS")
+    logger.info("Content type: %s", type(content).__name__)
+    logger.info("Content length: %s", len(content) if isinstance(content, str) else "non-string")
+    logger.info("Finish reason: %s", response.response_metadata.get("finish_reason"))
+    logger.info("Response metadata: %s", response.response_metadata)
+    logger.info("Usage metadata: %s", response.usage_metadata)
+    logger.info("Additional kwargs keys: %s", list(response.additional_kwargs.keys()))
+
+    if not content:
+        logger.error("Groq returned an empty response content.")
+        raise RuntimeError(
+            "The LLM returned empty content. Check response metadata."
+        )
+
+    # Step 3: Parse separately
+    result = parser.invoke(response)
 
     return result
